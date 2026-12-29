@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          incompressibleFluid;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         80;     // one unit = the time the flow takes to cover the length of the shape
+
+// Starts tiny, then picks its own time steps so the flow never crosses more than
+// 1.5 cells in one step. More than that made my Lab 3 runs blow up.
+deltaT          0.0001;
+
+adjustTimeStep  yes;
+
+maxCo           1.5;
+
+writeControl    adjustableRunTime;
+
+writeInterval   10;     // saves along the way, so a stopped run can carry on
+
+purgeWrite      2;      // only keeps the newest two saves
+
+writeFormat     ascii;
+
+writePrecision  8;
+
+timeFormat      general;
+
+timePrecision   8;
+
+averageFrom     30;     // skip the start, the shedding needs time to settle
+
+functions
+{
+    // the force on the shape, split into pressure and friction
+    forces
+    {
+        type            forces;
+        libs            ("libforces.so");
+        patches         (body);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 0 0);
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+
+    // average flow
+    average
+    {
+        type            fieldAverage;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    writeTime;
+        timeStart       $averageFrom;
+        mean            yes;
+        prime2Mean      no;
+        fields          (p U);
+    }
+
+    // how close the first cell is to the wall, should be below about 1
+    #includeFunc yPlus
+}
+
+// ************************************************************************* //

@@ -1,0 +1,5 @@
+shape,reynolds,drag,source
+plate-across,,2.0,"NACA TN 3361 (1955), about 2.0 from older papers for a very long flat plate"
+small-cylinder,8000,1.13,"Norberg 1987, pressure drag only, 0.1% turbulence"
+large-cylinder,140000,1.23,"Cantwell and Coles 1983"
+airfoil,160000,0.0103,"Sheldahl and Klimas 1981, NACA 0012, calculated"
